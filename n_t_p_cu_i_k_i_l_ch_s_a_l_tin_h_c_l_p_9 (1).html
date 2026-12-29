@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ôn Tập Cuối Kì I: Lịch Sử • Địa Lí • Tin Học (Lớp 9)</title>
+  <!-- Google Fonts: Be Vietnam Pro -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Be Vietnam Pro"', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    html {
+      scroll-behavior: smooth;
+      font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .question-card { scroll-margin-top: 168px; }
+    /* Toggle switch animation */
+    .toggle-track { transition: background-color 0.2s ease; }
+    .toggle-thumb { transition: transform 0.2s ease; }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 flex flex-col">
+
+  <!-- ==================== STICKY HEADER ==================== -->
+  <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm">
+    <div class="max-w-5xl mx-auto px-3 sm:px-6 py-2.5">
+      <!-- Top Row: Title, Live Stats, Theme & Palette -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white truncate">
+            Ôn Tập Cuối Kì I <span class="text-blue-600 dark:text-blue-400">Lớp 9</span>
+          </h1>
+          <p id="live-stats" class="text-[11px] sm:text-xs font-semibold text-slate-600 dark:text-slate-300 tabular-nums truncate">
+            Đúng 0 / Đã làm 0 / Tổng 140 ý
+          </p>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <!-- Theme Toggle -->
+          <button
+            id="theme-toggle"
+            type="button"
+            onclick="toggleTheme()"
+            class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition"
+            title="Chuyển đổi chế độ Sáng / Tối"
+            aria-label="Chuyển đổi chế độ Sáng / Tối"
+          >
+            <!-- Sun Icon (shown in dark mode) -->
+            <svg id="icon-sun" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/>
+            </svg>
+            <!-- Moon Icon (shown in light mode) -->
+            <svg id="icon-moon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+            </svg>
+          </button>
+
+          <!-- Quick Jump Palette Button -->
+          <button
+            type="button"
+            onclick="openPalette()"
+            class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h4v4H4V6zm6 0h4v4h-4V6zm6 0h4v4h-4V6zM4 14h4v4H4v-4zm6 0h4v4h-4v-4zm6 0h4v4h-4v-4z"/>
+            </svg>
+            <span class="hidden sm:inline">Bảng câu hỏi</span>
+            <span class="sm:hidden">Câu hỏi</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="mt-2 flex items-center gap-2">
+        <div class="flex-1 h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+          <div id="progress-bar" class="h-full bg-blue-600 dark:bg-blue-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <span id="progress-pct" class="text-[11px] font-bold text-blue-600 dark:text-blue-400 tabular-nums w-8 text-right">0%</span>
+      </div>
+
+      <!-- Subject Filter Tabs -->
+      <div class="mt-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+        <button type="button" data-tab="all" onclick="switchTab('all')" class="tab-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold transition"></button>
+        <button type="button" data-tab="su" onclick="switchTab('su')" class="tab-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold transition"></button>
+        <button type="button" data-tab="dia" onclick="switchTab('dia')" class="tab-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold transition"></button>
+        <button type="button" data-tab="tin" onclick="switchTab('tin')" class="tab-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold transition"></button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-6 space-y-5">
+
+    <!-- ==================== CONTROL PANEL (MODE + SHUFFLE) ==================== -->
+    <section class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-5 space-y-4">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <!-- Mode Switcher -->
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Chế độ làm bài</p>
+          <div class="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+            <button
+              id="btn-mode-practice"
+              type="button"
+              onclick="setMode('practice')"
+              class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition"
+            >
+              Luyện tập (Chấm ngay)
+            </button>
+            <button
+              id="btn-mode-exam"
+              type="button"
+              onclick="setMode('exam')"
+              class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition"
+            >
+              Thi thử (Nộp bài)
+            </button>
+          </div>
+        </div>
+
+        <!-- Shuffle Toggles -->
+        <div class="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5">
+          <!-- Toggle 1: Shuffle Questions -->
+          <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+            <input id="toggle-shuffle-q" type="checkbox" class="sr-only" onchange="onShuffleSettingChange()" />
+            <span id="track-shuffle-q" class="toggle-track relative inline-flex h-6 w-11 items-center rounded-full bg-blue-600">
+              <span id="thumb-shuffle-q" class="toggle-thumb inline-block h-4 w-4 transform rounded-full bg-white shadow translate-x-6"></span>
+            </span>
+            <span class="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200">Xáo trộn câu hỏi</span>
+          </label>
+
+          <!-- Toggle 2: Shuffle Options -->
+          <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+            <input id="toggle-shuffle-o" type="checkbox" class="sr-only" onchange="onShuffleSettingChange()" />
+            <span id="track-shuffle-o" class="toggle-track relative inline-flex h-6 w-11 items-center rounded-full bg-blue-600">
+              <span id="thumb-shuffle-o" class="toggle-thumb inline-block h-4 w-4 transform rounded-full bg-white shadow translate-x-6"></span>
+            </span>
+            <span class="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200">Xáo trộn đáp án A/B/C/D</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Pending Shuffle Notice -->
+      <div id="shuffle-pending-note" class="hidden rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 px-3.5 py-2 text-xs text-amber-800 dark:text-amber-200">
+        Bạn vừa thay đổi cài đặt xáo trộn. Nhấn nút <strong>🔀 Xáo trộn &amp; Làm lại</strong> bên dưới để áp dụng thứ tự mới (tránh làm mất bài đang làm dở).
+      </div>
+
+      <!-- Action Buttons Row -->
+      <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+        <button
+          type="button"
+          onclick="requestShuffleReset()"
+          class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold shadow-sm transition"
+        >
+          <span>🔀 Xáo trộn &amp; Làm lại</span>
+        </button>
+
+        <button
+          type="button"
+          onclick="requestResetKeepOrder()"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-semibold transition"
+        >
+          Đặt lại bài làm (giữ thứ tự)
+        </button>
+
+        <button
+          id="btn-review-wrong"
+          type="button"
+          onclick="toggleReviewWrong()"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 text-xs sm:text-sm font-bold transition"
+        >
+          Ôn lại câu sai <span id="wrong-count-badge" class="px-1.5 py-0.5 rounded-md bg-rose-600 text-white text-[10px]">0</span>
+        </button>
+
+        <button
+          id="btn-submit-top"
+          type="button"
+          onclick="submitExam()"
+          class="hidden ml-auto inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition"
+        >
+          ✓ Nộp bài
+        </button>
+      </div>
+    </section>
+
+    <!-- Active Filter Notice (Review Wrong Mode) -->
+    <div id="wrong-filter-banner" class="hidden rounded-2xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-rose-900 dark:text-rose-200">
+      <span>Đang lọc chỉ hiển thị <strong>các câu có ý làm sai</strong>. Chọn làm lại hoặc bấm nút bên cạnh để xem lại toàn bộ đề.</span>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="retryWrongClear()" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs transition">
+          Xóa lựa chọn câu sai để làm lại
+        </button>
+        <button type="button" onclick="toggleReviewWrong()" class="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-rose-200 dark:border-rose-700 text-rose-700 dark:text-rose-200 font-semibold text-xs transition">
+          Hiện tất cả
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== EXAM RESULT SUMMARY CARD ==================== -->
+    <section id="exam-result-card" class="hidden rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-md overflow-hidden">
+      <div class="bg-gradient-to-r from-blue-700 to-indigo-700 px-5 sm:px-7 py-5 text-white">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-blue-100">Kết quả Thi thử</p>
+            <h2 class="text-2xl sm:text-3xl font-extrabold mt-0.5">
+              Điểm: <span id="res-score10" class="text-amber-300">0.00</span> / 10
+            </h2>
+            <p id="res-summary-line" class="text-xs sm:text-sm text-blue-100 mt-1">
+              Đúng 0 / 140 ý
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="retryWrongFromResult()" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs sm:text-sm font-bold transition">
+              Ôn lại câu sai
+            </button>
+            <button type="button" onclick="requestShuffleReset()" class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25 text-xs sm:text-sm font-semibold transition">
+              🔀 Đề mới
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Detailed breakdown by subject & question type -->
+      <div id="res-breakdown" class="p-4 sm:p-6 grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ==================== QUESTIONS LIST ==================== -->
+    <div id="questions-container" class="space-y-6"></div>
+
+    <!-- Bottom Submit Button (Exam Mode) -->
+    <div id="bottom-submit-wrap" class="hidden pt-4 pb-6 text-center">
+      <button
+        type="button"
+        onclick="submitExam()"
+        class="px-8 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm sm:text-base shadow-lg transition"
+      >
+        ✓ Nộp bài &amp; Chấm điểm toàn bài
+      </button>
+    </div>
+
+    <!-- Footer Summary -->
+    <footer class="pt-4 pb-10 text-center text-xs text-slate-500 dark:text-slate-400">
+      <p id="footer-totals">Tổng cộng: 104 câu hỏi (140 ý chấm điểm)</p>
+      <p class="mt-1">Tự động lưu tiến độ và thứ tự câu đã trộn trên trình duyệt của bạn.</p>
+    </footer>
+  </main>
+
+  <!-- ==================== QUICK JUMP PALETTE DRAWER ==================== -->
+  <div id="palette-modal" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-slate-950/50 backdrop-blur-[1px]" onclick="closePalette()"></div>
+    <aside class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-white dark:bg-slate-900 shadow-2xl border-l border-slate-200 dark:border-slate-800 flex flex-col">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Bảng câu hỏi nhanh</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Bấm vào số câu để nhảy đến ngay</p>
+        </div>
+        <button type="button" onclick="closePalette()" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 transition" aria-label="Đóng">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <!-- Legend -->
+      <div class="px-5 py-2.5 bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800 flex flex-wrap gap-3 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600"></span>Chưa làm</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-blue-500"></span>Đã chọn</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500"></span>Đúng</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-500"></span>Sai / Thiếu</span>
+      </div>
+      <div id="palette-body" class="flex-1 overflow-y-auto p-5 space-y-5"></div>
+    </aside>
+  </div>
+
+  <!-- ==================== CUSTOM CONFIRM MODAL (No alert/confirm) ==================== -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div class="absolute inset-0 bg-slate-950/50 backdrop-blur-[1px]" onclick="closeConfirmModal()"></div>
+    <div class="relative w-full max-w-sm rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-5 sm:p-6">
+      <h3 id="confirm-title" class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">Xác nhận</h3>
+      <p id="confirm-message" class="text-sm text-slate-600 dark:text-slate-300 mt-2"></p>
+      <div class="mt-5 flex items-center justify-end gap-2">
+        <button type="button" onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-semibold transition">
+          Hủy
+        </button>
+        <button id="confirm-ok-btn" type="button" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold transition">
+          Xác nhận
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-semibold shadow-lg"></div>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    /* =========================================================================
+       1. DỮ LIỆU ĐẦY ĐỦ 100% — 104 CÂU HỎI (140 Ý CHẤM ĐIỂM)
+       - Lịch sử ("su"): 40 A/B/C/D + 3 Đúng/Sai (12 ý) = 43 câu / 52 ý
+       - Địa lí ("dia"): 26 A/B/C/D + 5 Đúng/Sai (20 ý) = 31 câu / 46 ý
+       - Tin học ("tin"): 20 A/B/C/D + 4 Đúng/Sai (16 ý) + 6 Trả lời ngắn = 30 câu / 42 ý
+       Không hardcode chữ cái đáp án trong ghi chú để an toàn khi xáo trộn A/B/C/D.
+    ========================================================================= */
+    const RAW_DATA = [
+      {
+        id: 'su',
+        name: 'Lịch sử',
+        mc: [
+          { id: 'su_mc_1', b: 'Đề 1', q: 'Sự kiện nào dưới đây đánh dấu phong trào công nhân Việt Nam bắt đầu chuyển từ đấu tranh tự phát sang đấu tranh tự giác?', o: ['Cuộc bãi công của công nhân xưởng máy Ba Son (tháng 8/1925).', 'Khởi nghĩa Yên Bái (tháng 2/1930).', 'Sự thành lập Việt Nam Quốc dân đảng (tháng 12/1927).', 'Phong trào "Vô sản hóa" của Hội VN Cách mạng Thanh niên (1928).'], a: 0 },
+          { id: 'su_mc_2', b: 'Đề 1', q: 'Tổ chức tiền thân của Đảng Cộng sản Việt Nam do Nguyễn Ái Quốc sáng lập vào tháng 6/1925 tại Quảng Châu (Trung Quốc) là tổ chức nào?', o: ['Tân Việt Cách mạng đảng.', 'Việt Nam Quốc dân đảng.', 'Hội Liên hiệp các dân tộc bị áp bức Á Đông.', 'Hội Việt Nam Cách mạng Thanh niên.'], a: 3 },
+          { id: 'su_mc_3', b: 'Đề 1', q: 'Đỉnh cao của phong trào cách mạng 1930 – 1931 ở Việt Nam được thể hiện bằng sự ra đời của hình thức chính quyền nào?', o: ['Chính quyền kháng chiến hành chính.', 'Ủy ban Dân tộc giải phóng.', 'Xô viết Nghệ - Tĩnh tại Nghệ An và Hà Tĩnh.', 'Việt Nam Dân chủ Cộng hòa.'], a: 2 },
+          { id: 'su_mc_4', b: 'Đề 1', q: 'Ngày 2/9/1945, tại Quảng trường Ba Đình (Hà Nội), Chủ tịch Hồ Chí Minh đã đọc văn kiện lịch sử quan trọng nào dưới đây?', o: ['Quân lệnh số 1 của Ủy ban Khởi nghĩa.', 'Tuyên ngôn Độc lập.', 'Đường Kách mệnh.', 'Lời kêu gọi toàn quốc kháng chiến.'], a: 1 },
+          { id: 'su_mc_5', b: 'Đề 1', q: 'Tổ chức quân sự do Mỹ đứng đầu thành lập tháng 4/1949 nhằm chống lại Liên Xô và các nước xã hội chủ nghĩa Đông Âu là tổ chức nào?', o: ['Tổ chức Hiệp ước Vác-sa-va.', 'Khối quân sự NATO (Tổ chức Hiệp ước Bắc Đại Tây Dương).', 'Khối quân sự SEATO.', 'Liên minh châu Âu (EU).'], a: 1 },
+          { id: 'su_mc_6', b: 'Đề 1', q: 'Năm 1961, Liên Xô đạt được thành tựu nổi bật nào dưới đây mở đầu kỷ nguyên chinh phục vũ trụ của loài người?', o: ['Phóng thành công vệ tinh nhân tạo đầu tiên của Trái Đất.', 'Đưa nhà phi hành vũ trụ bước chân lên Mặt Trăng.', 'Phóng tàu vũ trụ đưa nhà phi hành Ga-ga-rin bay vòng quanh Trái Đất.', 'Xây dựng trạm không gian tự động đầu tiên.'], a: 2 },
+          { id: 'su_mc_7', b: 'Đề 1', q: 'Trong khoảng hai thập niên sau Chiến tranh thế giới thứ hai, nước Mỹ trở thành trung tâm kinh tế – tài chính lớn nhất thế giới chủ yếu dựa vào lợi thế nào?', o: ['Nhận nguồn viện trợ tài chính khổng lồ từ các nước châu Âu.', 'Có nguồn tài nguyên thiên nhiên dồi dào nhất thế giới.', 'Chi phí dành cho quốc phòng và quân sự rất thấp.', 'Không bị chiến tranh tàn phá, thu lợi nhuận từ bán vũ khí và áp dụng KH-KT.'], a: 3 },
+          { id: 'su_mc_8', b: 'Đề 1', q: 'Hiệp hội các quốc gia Đông Nam Á (ASEAN) được thành lập vào tháng 8/1967 tại quốc gia nào?', o: ['Thái Lan (tại Băng Cốc).', 'In-đô-nê-xi-a.', 'Ma-lay-xi-a.', 'Phi-lip-pin.'], a: 0 },
+          { id: 'su_mc_9', b: 'Đề 1', q: 'Sự kiện nào mở ra con đường cứu nước đúng đắn cho dân tộc Việt Nam: con đường cách mạng vô sản?', o: ['Nguyễn Ái Quốc gửi Yêu sách của nhân dân An Nam (1919).', 'Nguyễn Ái Quốc đọc Sơ thảo Luận cương của Lê-nin về vấn đề dân tộc và thuộc địa (7/1920).', 'Nguyễn Ái Quốc dự Đại hội lần thứ V của Quốc tế Cộng sản (1924).', 'Nguyễn Ái Quốc thành lập Hội VN Cách mạng Thanh niên (1925).'], a: 1 },
+          { id: 'su_mc_10', b: 'Đề 1', q: 'Cương lĩnh chính trị đầu tiên của Đảng do Nguyễn Ái Quốc soạn thảo xác định đường lối chiến lược của cách mạng Việt Nam là gì?', o: ['Làm tư sản dân quyền cách mạng và thổ địa cách mạng để đi tới xã hội cộng sản.', 'Tiến hành cách mạng tư sản dân quyền rồi dừng lại phát triển tư bản.', 'Đấu tranh đòi cải cách kinh tế - xã hội rồi mới đòi độc lập.', 'Tập trung cách mạng ruộng đất trước, giải phóng dân tộc sau.'], a: 0 },
+          { id: 'su_mc_11', b: 'Đề 1', q: 'Tính chất nổi bật của chính quyền Xô viết Nghệ - Tĩnh (1930 - 1931) được thể hiện ở điểm nào?', o: ['Là chính quyền công nông, ban hành nhiều chính sách tiến bộ phục vụ nhân dân lao động.', 'Là chính quyền phong kiến do vua đứng đầu.', 'Là chính quyền tư sản kiên quyết xóa bỏ nông nghiệp.', 'Là chính quyền do quân đội Pháp thành lập.'], a: 0 },
+          { id: 'su_mc_12', b: 'Đề 1', q: 'Hội nghị Trung ương Đảng lần thứ 8 (tháng 5/1941) do Nguyễn Ái Quốc chủ trì đã xác định nhiệm vụ hàng đầu của cách mạng Việt Nam là gì?', o: ['Giải phóng dân tộc.', 'Cải cách ruộng đất.', 'Tăng gia sản xuất.', 'Xóa bỏ chế độ phong kiến.'], a: 0 },
+          { id: 'su_mc_13', b: 'Đề 1', q: 'Nguyên nhân trực tiếp dẫn đến sự bùng nổ của Chiến tranh lạnh (1947 - 1989) là gì?', o: ['Sự đối lập về mục tiêu và chiến lược giữa hai siêu cường Mỹ và Liên Xô.', 'Sự tranh chấp kinh tế giữa các nước Tây Âu.', 'Cuộc khủng hoảng dầu mỏ năm 1973.', 'Sự ra đời của tổ chức Liên hợp quốc.'], a: 0 },
+          { id: 'su_mc_14', b: 'Đề 1', q: 'Năm 1957, Liên Xô đạt được thành tựu đột phá nào mở đầu kỷ nguyên chinh phục vũ trụ?', o: ['Phóng thành công vệ tinh nhân tạo Spút-nic đầu tiên của Trái Đất.', 'Phóng tàu vũ trụ đưa Ga-ga-rin bay vòng quanh Trái Đất.', 'Đưa phi hành gia bước chân lên Mặt Trăng.', 'Xây dựng trạm không gian vũ trụ liên hợp.'], a: 0 },
+          { id: 'su_mc_15', b: 'Đề 1', q: 'Mục đích chủ yếu của Mỹ khi thực hiện Kế hoạch Mác-san (1947) viện trợ cho Tây Âu là gì?', o: ['Giúp Tây Âu khôi phục kinh tế và tập hợp đồng minh chống Liên Xô.', 'Giúp các nước Tây Âu mở rộng thuộc địa ở châu Á.', 'Xóa bỏ hoàn toàn hàng rào thuế quan ở Bắc Mỹ.', 'Khuyến khích Tây Âu gia nhập khối Vác-sa-va.'], a: 0 },
+          { id: 'su_mc_16', b: 'Đề 1', q: 'Sự kiện đánh dấu sự lật đổ chế độ độc tài Ba-ti-xta thân Mỹ ở Mỹ La-tinh là thắng lợi của cuộc cách mạng nào?', o: ['Cách mạng Cu-ba do Phi-đen Cát-xtơ-rô lãnh đạo (1959).', 'Cách mạng Bra-xin.', 'Cách mạng Ách-hẹn-ti-na.', 'Cách mạng Chi-lê.'], a: 0 },
+          { id: 'su_mc_17', b: 'Đề 1', q: 'Sự kiện đánh dấu sự chấm dứt của Chiến tranh lạnh giữa hai siêu cường Mỹ và Liên Xô diễn ra vào năm nào?', o: ['Năm 1989 (Hội nghị thượng đỉnh Manta).', 'Năm 1973.', 'Năm 1995.', 'Năm 2000.'], a: 0 },
+          { id: 'su_mc_18', b: 'Đề 1', q: 'Văn kiện pháp lý đặt nền tảng cho sự hợp tác và phát triển của các nước ASEAN từ năm 1976 là gì?', o: ['Hiệp ước Thân thiện và Hợp tác ở Đông Nam Á (Hiệp ước Bali).', 'Tuyên bố Băng Cốc.', 'Hiệp định Pa-ri.', 'Hiến chương Liên hợp quốc.'], a: 0 },
+          { id: 'su_mc_19', b: 'Đề 1', q: 'Nhóm 5 nước sáng lập ASEAN (1967) gồm những quốc gia nào?', o: ['In-đô-nê-xi-a, Ma-lai-xi-a, Phi-líp-pin, Xin-ga-po, Thái Lan.', 'Việt Nam, Lào, Cam-pu-chia, Mi-an-ma, Bru-nây.', 'In-đô-nê-xi-a, Việt Nam, Thái Lan, Xin-ga-po, Bru-nây.', 'Ma-lai-xi-a, Phi-líp-pin, Lào, Thái Lan, Mi-an-ma.'], a: 0 },
+          { id: 'su_mc_20', b: 'Đề 1', q: 'Tác động to lớn nhất của thắng lợi Cách mạng tháng Tám năm 1945 đối với lịch sử dân tộc Việt Nam là gì?', o: ['Đưa dân tộc bước vào kỷ nguyên độc lập, tự do và chủ nghĩa xã hội.', 'Giúp Việt Nam trở thành trung tâm công nghiệp châu Á.', 'Xóa bỏ hoàn toàn thuế ruộng đất cho tư sản.', 'Mở rộng biên giới lãnh thổ ra biển Đông.'], a: 0 },
+          { id: 'su_mc_21', b: 'Đề 2 · giấy', q: 'Cương lĩnh chính trị đầu tiên của Đảng (đầu năm 1930) xác định nhiệm vụ chiến lược hàng đầu của cách mạng Việt Nam là gì?', o: ['Đánh đổ phong kiến, tịch thu toàn bộ ruộng đất chia cho nông dân nghèo.', 'Đánh đổ đế quốc Pháp và tay sai, làm cho nước Việt Nam hoàn toàn độc lập.', 'Xóa bỏ chế độ tư hữu, tiến hành cách mạng xã hội chủ nghĩa ngay.', 'Đóng cửa nền kinh tế, thực hiện bế quan tỏa cảng.'], a: 1 },
+          { id: 'su_mc_22', b: 'Đề 2 · giấy', q: 'Bốn tỉnh giành được chính quyền sớm nhất trong Tổng khởi nghĩa tháng Tám 1945 là:', o: ['Bắc Giang, Hải Dương, Hà Tĩnh, Quảng Trị.', 'Bắc Giang, Hải Dương, Hà Tĩnh, Quảng Nam.', 'Thái Nguyên, Hải Dương, Bắc Giang, Quảng Nam.', 'Quảng Trị, Bắc Giang, Hà Tĩnh, Hà Tiên.'], a: 1 },
+          { id: 'su_mc_23', b: 'Đề 2 · giấy', q: 'Ngày 2/9/1945, Chủ tịch Hồ Chí Minh đọc văn kiện nào khai sinh nước Việt Nam Dân chủ Cộng hòa?', o: ['Lời kêu gọi toàn quốc kháng chiến.', 'Đường Kách mệnh.', 'Tuyên ngôn Độc lập.', 'Kháng chiến nhất định thắng lợi.'], a: 2 },
+          { id: 'su_mc_24', b: 'Đề 2 · giấy', q: 'Sự kiện nào đánh dấu phong trào công nhân Việt Nam bắt đầu chuyển từ tự phát sang tự giác?', o: ['Bãi công của công nhân xưởng Bãi Cháy (1920).', 'Bãi công của thợ may ở Sài Gòn (1921).', 'Bãi công của công nhân xưởng máy Ba Son (8/1925).', 'Bãi công của công nhân nhà máy sợi Nam Định (1926).'], a: 2 },
+          { id: 'su_mc_25', b: 'Đề 2 · giấy', q: 'Sự kiện đánh dấu bước ngoặt trong cuộc đời hoạt động của Nguyễn Ái Quốc là:', o: ['Ảnh hưởng của Cách mạng tháng Mười Nga (1917).', 'Đưa yêu sách đến Hội nghị Véc-xai (18/6/1919).', 'Đọc Sơ thảo Luận cương của Lê-nin (7/1920).', 'Bỏ phiếu gia nhập Quốc tế thứ ba, tham gia sáng lập Đảng Cộng sản Pháp (12/1920).'], a: 3 },
+          { id: 'su_mc_26', b: 'Đề 2 · giấy', q: 'Sự kiện nào đánh dấu Nguyễn Ái Quốc bước đầu tìm thấy con đường cứu nước đúng đắn?', o: ['Gửi yêu sách đến Hội nghị Véc-xai (1919).', 'Đọc Sơ thảo Luận cương của Lê-nin về vấn đề dân tộc và thuộc địa.', 'Viết bài và làm chủ nhiệm báo Người cùng khổ.', 'Dự Đại hội lần thứ V Quốc tế Cộng sản (1924).'], a: 1 },
+          { id: 'su_mc_27', b: 'Đề 2 · giấy', q: 'Đỉnh cao phong trào 1930-1931 dẫn đến sự ra đời chính quyền Xô viết tại hai tỉnh nào?', o: ['Thanh Hóa và Nghệ An.', 'Nghệ An và Hà Tĩnh.', 'Hà Tĩnh và Quảng Bình.', 'Quảng Bình và Quảng Trị.'], a: 1 },
+          { id: 'su_mc_28', b: 'Đề 2 · giấy', q: 'Tổ chức quân sự do Mỹ đứng đầu lập năm 1949 nhằm đối đầu Liên Xô và Đông Âu là:', o: ['Khối Vác-sa-va.', 'NATO.', 'Hội đồng Tương trợ Kinh tế (SEV).', 'ASEAN.'], a: 1 },
+          { id: 'su_mc_29', b: 'Đề 2 · giấy', q: 'Năm 1961, Liên Xô thực hiện thành công sự kiện nào?', o: ['Phóng vệ tinh nhân tạo đầu tiên.', 'Phóng tàu vũ trụ đưa Gagarin bay vòng quanh Trái Đất.', 'Đưa con người lên Mặt Trăng.', 'Xây dựng trạm không gian đầu tiên.'], a: 1 },
+          { id: 'su_mc_30', b: 'Đề 2 · giấy', q: 'Kế hoạch kinh tế Mỹ đề ra năm 1947 để viện trợ Tây Âu là:', o: ['Kế hoạch Mác-san.', 'Kế hoạch Rơ-ve.', 'Kế hoạch Na-va.', 'Chiến lược Cam kết và Mở rộng.'], a: 0 },
+          { id: 'su_mc_31', b: 'Đề 2 · giấy', q: '“Chiến tranh lạnh” là gì?', o: ['Chính sách thù địch về mọi mặt của Mỹ và các nước đế quốc với Liên Xô và các nước XHCN.', 'Chiến tranh ở vùng băng tuyết quanh năm.', 'Xung đột vũ trang mà đằng sau là Liên Xô và Mỹ.', 'Tiền thân của chiến tranh thế giới thứ ba.'], a: 0 },
+          { id: 'su_mc_32', b: 'Đề 2 · giấy', q: 'Tháng 3/1947, Tổng thống Mỹ thực hiện chiến lược gì?', o: ['Chiến lược kinh tế.', 'Chiến lược xã hội.', 'Chiến lược toàn cầu.', 'Chiến lược bành trướng.'], a: 2 },
+          { id: 'su_mc_33', b: 'Đề 2 · giấy', q: 'Thành tựu quan trọng nhất Liên Xô đạt được sau chiến tranh là:', o: ['Năm 1949 chế tạo thành công bom nguyên tử.', 'Năm 1957 phóng vệ tinh nhân tạo đầu tiên.', 'Năm 1961 phóng tàu vũ trụ có người lái đầu tiên.', 'Đến thập kỉ 60 trở thành nước công nghiệp đứng thứ hai thế giới.'], a: 3 },
+          { id: 'su_mc_34', b: 'Đề 2 · giấy', q: 'Chiến tranh lạnh bao trùm cả thế giới khi Mỹ và Liên Xô:', o: ['thành lập khối NATO và SEV.', 'thành lập khối Vác-sa-va và Mỹ thực hiện kế hoạch Mác-san.', 'thành lập khối NATO và Vác-sa-va.', 'Mỹ thực hiện kế hoạch Mác-san và SEV ra đời.'], a: 2, n: 'Lưu ý đề giấy: Bản giấy khoanh phương án thành lập Mác-san và SEV, nhưng đáp án chuẩn là thành lập khối NATO và Vác-sa-va.', hasNoteBadge: true },
+          { id: 'su_mc_35', b: 'Đề 2 · giấy', q: 'Tổng thống Mỹ nào phát động “Chiến tranh lạnh”?', o: ['Ai-xen-hao.', 'Tơ-ru-man.', 'Ken-nơ-đi.', 'Ních-xơn.'], a: 1 },
+          { id: 'su_mc_36', b: 'Đề 2 · giấy', q: 'Nhà nước Cộng hòa Dân chủ Đức được thành lập khi nào?', o: ['Tháng 8/1945.', 'Tháng 10/1959.', 'Tháng 6/1949.', 'Tháng 10/1949.'], a: 3 },
+          { id: 'su_mc_37', b: 'Đề 2 · giấy', q: 'Trung Quốc chính thức thiết lập quan hệ ngoại giao với Việt Nam ngày nào?', o: ['18/01/1949', '18/01/1950', '18/01/1951', '20/01/1950'], a: 1 },
+          { id: 'su_mc_38', b: 'Đề 2 · giấy', q: 'Ai là nhà du hành đầu tiên bay vòng quanh Trái Đất?', o: ['Lê-nin.', 'Gagarin.', 'Titop.', 'Phạm Tuân.'], a: 1 },
+          { id: 'su_mc_39', b: 'Đề 2 · giấy', q: 'Hội nghị thành lập Đảng Cộng sản Việt Nam diễn ra ở đâu?', o: ['Hương Cảng (Trung Quốc).', 'Tuyên Quang.', 'Hà Nội.', 'Quảng Châu (Trung Quốc).'], a: 0, n: 'Lưu ý đề giấy: Bản giấy khoanh Quảng Châu, nhưng đáp án đúng là Hương Cảng (Trung Quốc).', hasNoteBadge: true },
+          { id: 'su_mc_40', b: 'Đề 2 · giấy', q: 'Sau 1945, dưới sự chi phối của Mỹ, Mỹ La-tinh được mệnh danh là:', o: ['“Lục địa bùng cháy”.', '“Sân sau” của Mỹ.', '“Tiền đồn chống cộng”.', '“Trung tâm tài chính mới”.'], a: 1 }
+        ],
+        tf: [
+          {
+            id: 'su_tf_1', b: 'Đề 2 · giấy', hasNoteBadge: true,
+            q: 'Về những sự kiện của Nguyễn Ái Quốc trong năm 1920:',
+            s: [
+              ['Đọc Sơ thảo lần thứ nhất Luận cương của Lê-nin về vấn đề dân tộc và thuộc địa vào tháng 7/1920.', true],
+              ['Trở lại Pháp và trở thành lãnh đạo Hội những người Việt Nam yêu nước tại Pháp vào năm 1920.', false],
+              ['Tham gia sáng lập Đảng Cộng sản Pháp vào tháng 12/1920.', true],
+              ['Rời Sài Gòn sang phương Tây tìm đường cứu nước năm 1920.', false]
+            ],
+            n: 'Ý b: bản giấy ghi Đ nhưng theo mốc lịch sử là S (Người về Pháp từ khoảng 1917), nên hỏi lại thầy cô. Ý c bị rách dòng nên được viết lại.'
+          },
+          {
+            id: 'su_tf_2', b: 'Đề 2 · giấy',
+            q: 'Về phong trào giải phóng dân tộc ở Mỹ La-tinh sau 1945:',
+            s: [
+              ['Cách mạng Cu-ba 1959 lật đổ độc tài Ba-ti-xta, mở đầu phong trào chống độc tài tay sai ở Mỹ La-tinh.', true],
+              ['Từ những năm 60 đến 80, đấu tranh vũ trang bùng nổ mạnh, biến nơi đây thành “Lục địa bùng cháy”.', true],
+              ['Sau 1959, Cu-ba cải cách ruộng đất, quốc hữu hóa xí nghiệp nước ngoài và xây dựng CNXH.', true],
+              ['Khác châu Á, châu Phi, các nước Mỹ La-tinh phải giành độc lập trực tiếp từ tay Anh và Pháp.', false]
+            ]
+          },
+          {
+            id: 'su_tf_3', b: 'Đề 2 · giấy', hasNoteBadge: true,
+            q: 'Về Chiến tranh lạnh (1947 - 1989):',
+            s: [
+              ['Là cục diện đối đầu căng thẳng trên mọi lĩnh vực giữa hai hệ thống do Mỹ và Liên Xô đứng đầu.', true],
+              ['Không gây ra bất kỳ cuộc chiến tranh cục bộ hay xung đột quân sự nào.', false],
+              ['Chấm dứt chủ yếu do cả Mỹ và Liên Xô kiệt quệ, không còn vũ khí hạt nhân.', false],
+              ['Tháng 12/1989, tại Man-ta, Goóc-ba-chốp và Bu-sơ tuyên bố chấm dứt Chiến tranh lạnh.', true]
+            ],
+            n: 'Ý b: trên giấy bị sửa thành Đ, đáp án đúng là S (ví dụ chiến tranh Triều Tiên, Việt Nam).'
+          }
+        ],
+        sh: []
+      },
+      {
+        id: 'dia',
+        name: 'Địa lí',
+        mc: [
+          { id: 'dia_mc_1', b: 'Ôn tập', q: 'Vùng Trung du và miền núi phía Bắc (TDMNPB) tiếp giáp những nước nào?', o: ['Lào và Mianma', 'Trung Quốc và Lào', 'Trung Quốc và Thái Lan', 'Lào và Campuchia'], a: 1 },
+          { id: 'dia_mc_2', b: 'Ôn tập', q: 'Vùng TDMNPB tiếp giáp những vùng nào của nước ta?', o: ['Duyên hải Nam Trung Bộ và Tây Nguyên', 'Bắc Trung Bộ và Tây Nguyên', 'Đồng bằng sông Hồng và Bắc Trung Bộ', 'Đồng bằng sông Hồng và Đông Nam Bộ'], a: 2 },
+          { id: 'dia_mc_3', b: 'Ôn tập', q: 'Diện tích vùng TDMNPB khoảng', o: ['92,5 nghìn km²', '54,5 nghìn km²', '23,9 nghìn km²', '120,5 nghìn km²'], a: 0 },
+          { id: 'dia_mc_4', b: 'Ôn tập', q: 'Tỉnh nào thuộc vùng TDMNPB?', o: ['Hưng Yên', 'Quảng Ninh', 'Sơn La', 'Ninh Bình'], a: 2 },
+          { id: 'dia_mc_5', b: 'Ôn tập', q: 'Cửa khẩu quốc tế nào thuộc vùng TDMNPB?', o: ['Bờ Y', 'Mộc Bài', 'Lao Bảo', 'Hữu Nghị'], a: 3 },
+          { id: 'dia_mc_6', b: 'Ôn tập', q: 'Địa hình nổi bật của Tây Bắc là', o: ['đồi bát úp là chủ yếu', 'núi thấp, hướng vòng cung', 'đồng bằng châu thổ rộng', 'núi cao, hướng tây bắc - đông nam'], a: 3 },
+          { id: 'dia_mc_7', b: 'Ôn tập', q: 'Đông Bắc có địa hình chủ yếu là', o: ['núi cao nhất cả nước', 'núi trung bình và thấp, hướng cánh cung', 'đồng bằng ven biển', 'cao nguyên badan xếp tầng'], a: 1 },
+          { id: 'dia_mc_8', b: 'Ôn tập', q: 'Nơi có mùa đông lạnh nhất nước ta là', o: ['Đồng bằng sông Hồng', 'Bắc Trung Bộ', 'Tây Bắc', 'Đông Bắc'], a: 3 },
+          { id: 'dia_mc_9', b: 'Ôn tập', q: 'Các dân tộc sinh sống ở TDMNPB là', o: ['Ê Đê, Gia Rai, Ba Na', 'Chăm, Khơ-me, Hoa', 'Cơ Ho, Xơ Đăng, Mnông', 'Kinh, Thái, Mường, Dao, Mông, Tày, Nùng'], a: 3 },
+          { id: 'dia_mc_10', b: 'Ôn tập', q: 'Tỉnh có mật độ dân số thấp nhất vùng TDMNPB (2024) là', o: ['Phú Thọ', 'Lai Châu', 'Thái Nguyên', 'Lạng Sơn'], a: 1 },
+          { id: 'dia_mc_11', b: 'Ôn tập', q: 'Cây công nghiệp thế mạnh của TDMNPB là', o: ['cao su', 'chè', 'cà phê', 'điều'], a: 1 },
+          { id: 'dia_mc_12', b: 'Ôn tập', q: 'Thế mạnh để TDMNPB phát triển thủy điện là', o: ['sông ngòi dày, địa hình chia cắt mạnh', 'khí hậu nóng quanh năm', 'nhiều than đá', 'đồng bằng rộng, sông chảy chậm'], a: 0 },
+          { id: 'dia_mc_13', b: 'Ôn tập', q: 'Nhà máy thủy điện nào thuộc vùng TDMNPB?', o: ['Yaly', 'Sơn La', 'Thác Mơ', 'Trị An'], a: 1 },
+          { id: 'dia_mc_14', b: 'Ôn tập', q: 'Ngoài cấp điện, thủy điện ở TDMNPB còn', o: ['kiểm soát lũ cho Đồng bằng sông Hồng', 'chống xâm nhập mặn cho Nam Bộ', 'cung cấp nguyên liệu khai khoáng', 'mở rộng đất phù sa ven biển'], a: 0 },
+          { id: 'dia_mc_15', b: 'Ôn tập', q: 'Địa điểm du lịch sinh thái của vùng TDMNPB là', o: ['Pác Bó', 'Điện Biên Phủ', 'Đền Hùng', 'Ba Bể'], a: 3 },
+          { id: 'dia_mc_16', b: 'Ôn tập', q: 'Đồng bằng sông Hồng gồm những tỉnh, thành phố nào?', o: ['Hà Nội, Hải Phòng, Bắc Ninh, Quảng Ninh, Hưng Yên, Ninh Bình', 'Hà Nội, Bắc Ninh, Phú Thọ, Sơn La, Hưng Yên, Thanh Hóa', 'Hà Nội, Hải Phòng, Lạng Sơn, Quảng Ninh, Thanh Hóa, Ninh Bình', 'Hà Nội, Hải Phòng, Thái Nguyên, Phú Thọ, Hưng Yên, Ninh Bình'], a: 0 },
+          { id: 'dia_mc_17', b: 'Ôn tập', q: 'Đảo nào thuộc Hải Phòng?', o: ['Lý Sơn', 'Cô Tô', 'Phú Quý', 'Bạch Long Vĩ'], a: 3 },
+          { id: 'dia_mc_18', b: 'Ôn tập', q: 'Đô thị đầu tiên của Đồng bằng sông Hồng (và nước ta) là', o: ['Thăng Long', 'Cổ Loa', 'Phố Hiến', 'Hoa Lư'], a: 1 },
+          { id: 'dia_mc_19', b: 'Ôn tập', q: 'Mật độ dân số Đồng bằng sông Hồng năm 2024 khoảng', o: ['1 034 người/km²', '2 500 người/km²', '136 người/km²', '391 người/km²'], a: 0 },
+          { id: 'dia_mc_20', b: 'Ôn tập', q: 'Đặc điểm lao động của Đồng bằng sông Hồng là', o: ['ít, chủ yếu chưa qua đào tạo', 'chất lượng cao, tỉ lệ qua đào tạo đứng đầu cả nước', 'tập trung hầu hết ở lâm nghiệp', 'chất lượng thấp nhất cả nước'], a: 1 },
+          { id: 'dia_mc_21', b: 'Ôn tập', q: 'Đô thị đặc biệt của vùng Đồng bằng sông Hồng là', o: ['Bắc Ninh', 'Hải Phòng', 'Hà Nội', 'Hạ Long'], a: 2 },
+          { id: 'dia_mc_22', b: 'Ôn tập', q: 'Cơ cấu kinh tế Đồng bằng sông Hồng chuyển dịch theo hướng', o: ['tăng nông - lâm - thủy sản; giảm dịch vụ', 'giảm nông - lâm - thủy sản; tăng công nghiệp - xây dựng và dịch vụ', 'giảm công nghiệp; tăng nông nghiệp', 'giảm dịch vụ; tăng lâm nghiệp'], a: 1 },
+          { id: 'dia_mc_23', b: 'Ôn tập', q: 'Công nghiệp Đồng bằng sông Hồng chiếm bao nhiêu giá trị công nghiệp cả nước?', o: ['36,5%', '12,4%', '60,1%', '19,6%'], a: 0 },
+          { id: 'dia_mc_24', b: 'Ôn tập', q: 'Các trung tâm công nghiệp mạnh của Đồng bằng sông Hồng là', o: ['Ninh Bình, Lạng Sơn, Cao Bằng', 'Thái Nguyên, Phú Thọ, Điện Biên', 'Hưng Yên, Sơn La, Lai Châu', 'Hà Nội, Bắc Ninh, Hải Phòng'], a: 3 },
+          { id: 'dia_mc_25', b: 'Mở rộng', q: 'Cây chè trở thành cây công nghiệp thế mạnh hàng đầu của vùng TDMNPB chủ yếu nhờ cơ sở tự nhiên nào?', o: ['Đất feralit rộng lớn, địa hình đồi núi, khí hậu có mùa đông lạnh và phân hoá theo độ cao.', 'Đất badan màu mỡ và khí hậu cận xích đạo nóng quanh năm.', 'Địa hình đồng bằng thấp phẳng và khí hậu hai mùa mưa – khô rõ rệt.', 'Đất phù sa ngọt ven sông và lượng mưa phân bố đều quanh năm.'], a: 0 },
+          { id: 'dia_mc_26', b: 'Mở rộng', q: 'Theo số liệu năm 2024, GRDP của vùng Đồng bằng sông Hồng chiếm khoảng bao nhiêu phần trăm cả nước?', o: ['30,1%', '12,4%', '36,5%', '7,2%'], a: 0, n: 'ĐBSH đóng góp 30,1% GRDP cả nước (Hà Nội chiếm 12,4% cả nước; 36,5% là giá trị công nghiệp; 7,2% là diện tích).' }
+        ],
+        tf: [
+          {
+            id: 'dia_tf_1', b: 'Ôn tập',
+            q: 'Về tự nhiên vùng TDMNPB:',
+            s: [
+              ['Đông Bắc và Tây Bắc có sự phân hóa về điều kiện tự nhiên.', true],
+              ['Tây Bắc có địa hình chủ yếu là núi thấp hướng cánh cung.', false],
+              ['Khí hậu có mùa đông lạnh thuận lợi trồng cây cận nhiệt và ôn đới.', true],
+              ['Khoáng sản của vùng nghèo nàn, chỉ có đá vôi.', false]
+            ]
+          },
+          {
+            id: 'dia_tf_2', b: 'Ôn tập',
+            q: 'Về dân cư vùng TDMNPB (2024):',
+            s: [
+              ['Số dân khoảng 12,6 triệu người, chiếm 12,4% cả nước.', true],
+              ['Mật độ dân số cao hơn trung bình cả nước.', false],
+              ['Khu vực trung du đông dân hơn miền núi.', true],
+              ['Phần lớn dân cư sống ở thành thị.', false]
+            ]
+          },
+          {
+            id: 'dia_tf_3', b: 'Ôn tập',
+            q: 'Về công nghiệp và dịch vụ vùng TDMNPB:',
+            s: [
+              ['Khai khoáng cung cấp nguyên liệu cho các ngành khác.', true],
+              ['Ngành điện tử, máy vi tính phát triển nhanh ở Thái Nguyên, Phú Thọ.', true],
+              ['Vùng giao thương qua cửa khẩu chủ yếu với Campuchia.', false],
+              ['Du lịch là thế mạnh kinh tế của vùng.', true]
+            ]
+          },
+          {
+            id: 'dia_tf_4', b: 'Ôn tập',
+            q: 'Về kinh tế vùng Đồng bằng sông Hồng:',
+            s: [
+              ['Sản lượng lương thực lớn thứ hai cả nước, sau Đồng bằng sông Cửu Long.', true],
+              ['Rừng là thế mạnh lớn nhất của vùng.', false],
+              ['Hà Nội là nơi có nội thương lớn nhất vùng.', true],
+              ['GRDP của vùng chỉ chiếm khoảng 7,2% cả nước.', false]
+            ]
+          },
+          {
+            id: 'dia_tf_5', b: 'Mở rộng',
+            q: 'Về ý nghĩa của ngành công nghiệp và dịch vụ đối với sự phát triển kinh tế và phát triển bền vững của vùng TDMNPB:',
+            s: [
+              ['Các nhà máy thuỷ điện (Hoà Bình, Sơn La, Lai Châu, Tuyên Quang) không chỉ cấp điện mà còn kiểm soát lũ cho Đồng bằng sông Hồng và tạo cảnh quan du lịch.', true],
+              ['Ngành khai khoáng chỉ nhằm mục đích xuất khẩu thô, không cung cấp nguyên liệu cho các ngành công nghiệp khác.', false],
+              ['Phát triển giao thông vận tải (cao tốc Hà Nội – Lạng Sơn, Hà Nội – Lào Cai, quốc lộ 6) cùng kinh tế cửa khẩu giúp tăng cường kết nối với Đồng bằng sông Hồng, Trung Quốc và Lào.', true],
+              ['Ngành công nghiệp chế biến thực phẩm (sữa, hoa quả, chè) không tận dụng được nguồn nguyên liệu tại chỗ.', false]
+            ]
+          }
+        ],
+        sh: []
+      },
+      {
+        id: 'tin',
+        name: 'Tin học',
+        mc: [
+          { id: 'tin_mc_1', b: 'Ôn tập', q: 'Trong các hành vi sau của học sinh trên mạng xã hội, hành vi nào vi phạm quy định về bảo vệ thông tin cá nhân và danh dự của người khác?', o: ['Linh đăng ảnh chụp chung cả lớp lên trang của lớp sau khi cả lớp và cô giáo đã đồng ý.', 'Hà đăng tin nhắn riêng của bạn kèm họ tên, số điện thoại lên nhóm lớp để chê trách.', 'Nam chia sẻ bài viết của một trang báo chính thống về kì thi, có kèm đường dẫn nguồn.', 'Khoa đăng ảnh bài kiểm tra của chính mình, đã che tên, để nhờ các bạn góp ý cách giải.'], a: 1 },
+          { id: 'tin_mc_2', b: 'Ôn tập', q: 'Để so sánh tỉ lệ phần trăm các phần trong một tổng, công cụ trực quan phù hợp nhất là gì?', o: ['Sơ đồ dòng thời gian.', 'Sơ đồ tư duy.', 'Ảnh chụp một địa điểm.', 'Biểu đồ hình tròn.'], a: 3 },
+          { id: 'tin_mc_3', b: 'Ôn tập', q: 'Khang tìm được một bài viết về số lượng các loài chim ở Việt Nam nhưng bài viết không ghi tác giả, ngày đăng, nguồn số liệu và thông tin trang web chưa rõ ràng. Theo em, Khang nên làm gì trước tiên để xác minh độ tin cậy của thông tin trước khi sử dụng cho bài thuyết trình?', o: ['Dùng số liệu trong bài viết nhưng ghi rõ địa chỉ trang web đã tìm thấy nó.', 'Hỏi bạn bè trong lớp xem có ai từng đọc số liệu này và thấy đúng hay không.', 'Đối chiếu với trang web của cơ quan nhà nước hoặc tổ chức khoa học uy tín.', 'Tìm thêm vài bài trên mạng xã hội xem có nhiều nơi đăng số liệu giống nhau không.'], a: 2 },
+          { id: 'tin_mc_4', b: 'Ôn tập', q: 'Thông tin “đầy đủ” có nghĩa là gì?', o: ['Không thiếu những ý quan trọng cần cho việc giải quyết vấn đề.', 'Chỉ gồm toàn số liệu, không có lời giải thích.', 'Bài viết càng dài thì thông tin càng đầy đủ.', 'Thông tin được viết toàn bằng chữ in hoa.'], a: 0 },
+          { id: 'tin_mc_5', b: 'Ôn tập', q: 'Để trình bày diễn biến và các mốc phát triển của một sự kiện lịch sử theo trình tự thời gian, giúp người xem dễ theo dõi và hình dung, em nên sử dụng công cụ trực quan nào?', o: ['Biểu đồ tròn để so sánh tỉ lệ giữa các phần.', 'Sơ đồ dòng thời gian ghi các mốc thời gian chính.', 'Ảnh chụp một địa điểm có liên quan đến sự kiện.', 'Bảng số liệu liệt kê thông tin theo từng hàng.'], a: 1 },
+          { id: 'tin_mc_6', b: 'Ôn tập', q: 'Thiết bị nào sau đây không có gắn bộ xử lí?', o: ['Điện thoại thông minh.', 'Máy rút tiền tự động.', 'Chiếc thước kẻ bằng nhựa.', 'Hệ thống thu phí tự động trên đường cao tốc.'], a: 2 },
+          { id: 'tin_mc_7', b: 'Ôn tập', q: 'Trang tiêu đề của bài trình chiếu trong nhóm cần có nội dung nào sau đây?', o: ['Toàn bộ nội dung chi tiết của bài.', 'Danh sách tất cả các tệp đính kèm.', 'Lời cảm ơn gửi tới người nghe.', 'Chủ đề của bài trình chiếu.'], a: 3 },
+          { id: 'tin_mc_8', b: 'Ôn tập', q: 'Thao tác nào đúng để gắn đường liên kết của một video vào nhánh của sơ đồ tư duy?', o: ['Chọn nhánh, chọn Insert/Hyperlink, dán liên kết vào ô Link to rồi chọn OK.', 'Gõ tên video vào nhánh rồi lưu lại.', 'Xoá nhánh rồi tạo nhánh mới.', 'Chụp màn hình video rồi dán vào nhánh.'], a: 0 },
+          { id: 'tin_mc_9', b: 'Ôn tập', q: 'Sau khi hoàn thành sơ đồ tư duy, việc trình bày sơ đồ trước nhóm mang lại lợi ích chính nào?', o: ['Sơ đồ tự động được chuyển thành một bài trình chiếu hoàn chỉnh cho nhóm.', 'Các thành viên không cần đọc lại nội dung chi tiết của sơ đồ nữa.', 'Cả nhóm cùng quan sát, góp ý để hoàn thiện nội dung sơ đồ.', 'Nội dung sơ đồ tự động được bổ sung thêm nhiều thông tin mới.'], a: 2 },
+          { id: 'tin_mc_10', b: 'Ôn tập', q: 'Phần mềm mô phỏng có hạn chế nào sau đây?', o: ['Luôn gây nguy hiểm cho người sử dụng.', 'Mô hình đã được đơn giản hoá nên kết quả có thể khác với thực tế.', 'Không cho thay đổi bất kì tham số nào.', 'Chỉ chạy được một lần rồi phải cài lại.'], a: 1 },
+          { id: 'tin_mc_11', b: 'Ôn tập', q: 'Khi chia sẻ sơ đồ tư duy hoặc bài trình chiếu để cộng tác theo thời gian thực, ưu điểm nổi bật là gì?', o: ['Nhiều người cùng làm trên một bản duy nhất, thay đổi được cập nhật ngay.', 'Mỗi người luôn giữ một bản riêng nên không lo bị người khác sửa nội dung.', 'Có thể cùng chỉnh sửa theo thời gian thực mà không cần kết nối Internet.', 'Không cần phân công công việc vì mọi thành viên đều tự biết việc cần làm.'], a: 0 },
+          { id: 'tin_mc_12', b: 'Ôn tập', q: 'Điều nào sau đây không nên làm khi thiết kế một bài trình chiếu để trình bày thông tin?', o: ['Dùng phối màu hài hoà, cỡ chữ đủ lớn để người xem dễ đọc từ xa.', 'Dùng hình ảnh, biểu đồ minh hoạ phù hợp, có chú thích rõ ràng.', 'Chọn bố cục rõ ràng, có tiêu đề nổi bật và chia thông tin thành từng khối.', 'Dùng nhiều phông chữ, màu rực rỡ, chữ nhỏ để chứa được nhiều nội dung.'], a: 3 },
+          { id: 'tin_mc_13', b: 'Ôn tập', q: 'Khi đính kèm tệp, đường dẫn liên kết vào các nhánh của sơ đồ tư duy mang lại lợi ích gì khi trình bày thông tin trong trao đổi, hợp tác?', o: ['Sơ đồ tự động được kiểm tra chính tả và sửa lại cho đúng nội dung các nhánh.', 'Người xem bắt buộc phải mở hết các tệp đính kèm thì mới xem được sơ đồ.', 'Sơ đồ vẫn gọn trong một trang nhưng vẫn truy cập được thông tin chi tiết.', 'Nhóm không cần trao đổi, thống nhất nội dung với nhau trước khi trình bày.'], a: 2 },
+          { id: 'tin_mc_14', b: 'Ôn tập', q: 'Muốn biết khối lượng của vật ảnh hưởng thế nào đến kết quả mô phỏng, em nên làm gì?', o: ['Đổi cùng lúc tất cả các tham số rồi chạy mô phỏng.', 'Chỉ đổi khối lượng, giữ nguyên các tham số khác.', 'Không đổi tham số nào, chỉ xem mô phỏng một lần.', 'Tự sửa kết quả cho khớp với dự đoán.'], a: 1 },
+          { id: 'tin_mc_15', b: 'Ôn tập', q: 'Sử dụng công cụ trực quan như sơ đồ, biểu đồ, hình ảnh để trình bày thông tin đem lại lợi ích chính nào sau đây?', o: ['Giúp người xem nắm bắt nhanh, dễ hiểu và dễ ghi nhớ nội dung.', 'Giúp nội dung luôn đúng và đáng tin cậy hơn nội dung dạng văn bản.', 'Giúp người trình bày không cần giải thích hay trao đổi với người xem.', 'Giúp đặt được nhiều chữ hơn trên cùng một trang của sản phẩm.'], a: 0 },
+          { id: 'tin_mc_16', b: 'Ôn tập', q: 'Em tìm thấy một bài viết về giá xe đạp điện đăng từ nhiều năm trước. Để biết thông tin còn mới hay không, em nên xem điều gì?', o: ['Bài viết dài hay ngắn.', 'Bài viết có nhiều hình ảnh hay không.', 'Tên tác giả có dễ đọc hay không.', 'Ngày đăng bài.'], a: 3 },
+          { id: 'tin_mc_17', b: 'Ôn tập', q: 'Máy rút tiền tự động và hệ thống thu phí tự động trên đường cao tốc đều là thiết bị có gắn bộ xử lí. Việc gắn bộ xử lí giúp con người chủ yếu điều gì?', o: ['Thay con người làm mọi việc nên không cần người quản lí thiết bị nữa.', 'Tự động hoá một phần việc xử lí thông tin, làm nhanh và chính xác.', 'Giúp thiết bị vẫn hoạt động bình thường khi không có nguồn điện.', 'Giúp thiết bị tự phát hiện và sửa được mọi lỗi trong quá trình dùng.'], a: 1 },
+          { id: 'tin_mc_18', b: 'Ôn tập', q: 'Nhóm bạn muốn mỗi người tự cập nhật phần việc của mình vào bài trình chiếu trực tuyến vào những thời điểm khác nhau. Nhóm nên chọn cách nào?', o: ['Trình bày trực tiếp trong một buổi họp.', 'Chia sẻ để mọi người chỉ xem, không được sửa.', 'Chia sẻ để từng bạn tự cập nhật phần việc của mình.', 'Không chia sẻ, mỗi người giữ một bản riêng.'], a: 2 },
+          { id: 'tin_mc_19', b: 'Ôn tập', q: 'Nhóm em đã hoàn thành sơ đồ tư duy trực tuyến và muốn gửi cho thầy cô xem để nhận xét nhưng không muốn thầy cô vô tình sửa nội dung trong sơ đồ. Nhóm nên chọn cách chia sẻ nào?', o: ['Cho thầy cô quyền chỉnh sửa để thầy cô sửa trực tiếp vào sơ đồ.', 'Tắt mọi quyền truy cập để không ai mở được sơ đồ.', 'Chỉ gửi tên sơ đồ để thầy cô tự tìm nội dung trên mạng.', 'Chia sẻ ở chế độ chỉ xem để thầy cô đọc và nhận xét.'], a: 3 },
+          { id: 'tin_mc_20', b: 'Ôn tập', q: 'Khi học về động năng và thế năng trong môn Khoa học tự nhiên 9, học sinh cần quan sát một vật được thả rơi từ độ cao hàng trăm mét. Để thực hiện thí nghiệm này mất nhiều thời gian và khó khăn. Em hãy cho biết khi dùng phần mềm mô phỏng thay cho thí nghiệm thật có lợi ích chính nào dưới đây?', o: ['An toàn, tiết kiệm và thử lại nhiều lần với độ cao khác nhau.', 'Cho kết quả hoàn toàn chính xác như thực tế trong mọi trường hợp.', 'Học sinh không cần hiểu kiến thức khoa học vẫn làm được thí nghiệm.', 'Phần mềm tự quyết định kết quả nên không cần nhập số liệu.'], a: 0 }
+        ],
+        tf: [
+          {
+            id: 'tin_tf_1', b: 'Ôn tập',
+            q: 'Nam dùng phần mềm mô phỏng để tìm hiểu chuyển động của con lắc đơn. Nam thay đổi giá trị của một tham số, chạy mô phỏng, quan sát kết quả và ghi lại.',
+            s: [
+              ['Nam có thể thay đổi chiều dài dây của con lắc để xem kết quả thay đổi thế nào.', true],
+              ['Chạy một lần thấy kết quả giống dự đoán thì Nam có thể kết luận ngay, không cần thử thêm giá trị khác.', false],
+              ['Nam nên ghi lại kết quả sau mỗi lần chạy để so sánh giữa các lần.', true],
+              ['Nếu kết quả mô phỏng lệch chút ít so với thực tế thì phần mềm mô phỏng hoàn toàn vô dụng.', false]
+            ]
+          },
+          {
+            id: 'tin_tf_2', b: 'Ôn tập',
+            q: 'Thư và ba bạn cùng chuẩn bị nội dung giới thiệu một lễ hội ở địa phương bằng sơ đồ tư duy trực tuyến, cả 4 bạn đều có quyền chỉnh sửa. Quân đính kèm vào một nhánh tệp bảng tính dự toán chi phí tổ chức lễ hội. Vy thấy nhánh của Mai còn thiếu ý nên đã xoá nhánh đó và viết lại. Sau đó nhóm chuẩn bị trình bày sơ đồ trước lớp. Em hãy xác định cách xử lí của nhóm ở mỗi ý dưới đây là đúng hay sai.',
+            s: [
+              ['Quân có thể đính kèm bất kì tệp nào vào nhánh, kể cả khi tệp không liên quan đến nội dung của nhánh đó.', false],
+              ['Trước khi trình bày, nhóm cần kiểm tra để các tệp và đường dẫn đính kèm đều mở được.', true],
+              ['Việc Vy xoá nhánh của Mai và viết lại mà không trao đổi là cách ứng xử phù hợp trong làm việc nhóm.', false],
+              ['Để người xem dễ theo dõi, nhóm nên ghi ý chính ngắn gọn ở mỗi nhánh thay vì viết cả đoạn văn dài.', true]
+            ]
+          },
+          {
+            id: 'tin_tf_3', b: 'Ôn tập',
+            q: 'Tổ của Hà gồm 5 bạn cùng làm sơ đồ tư duy trực tuyến giới thiệu một làng nghề. Hà đính kèm tệp bảng tính thống kê doanh thu vào một nhánh. Sau đó Hà thấy nhánh của Lan chưa hay nên xoá đi mà không báo. Trước giờ trình bày, cả tổ kiểm tra lại sơ đồ.',
+            s: [
+              ['Đính kèm tệp bảng tính vào nhánh nói về doanh thu là phù hợp.', true],
+              ['Trước khi trình bày, tổ nên mở thử từng tệp và đường liên kết để chắc chắn mở được.', true],
+              ['Hà xoá nhánh của Lan mà không trao đổi là cách ứng xử phù hợp khi làm việc nhóm.', false],
+              ['Nhóm có thể ghi toàn bộ nội dung dài vào nhánh để người xem đọc kĩ hơn.', false]
+            ]
+          },
+          {
+            id: 'tin_tf_4', b: 'Ôn tập',
+            q: 'Lan dùng phần mềm mô phỏng để tìm hiểu một thí nghiệm vật lí: Lan thay đổi giá trị của một tham số đầu vào, chạy mô phỏng, quan sát kết quả và ghi lại. Các phát biểu sau đúng hay sai?',
+            s: [
+              ['Nếu kết quả mô phỏng khớp với dự đoán ban đầu của Lan ở một lần chạy thì có thể kết luận ngay mà không cần thử thêm các giá trị khác.', false],
+              ['Kết quả mô phỏng cần được đối chiếu với kiến thức đã học hoặc thực nghiệm vì mô hình mô phỏng thường đã được đơn giản hoá.', true],
+              ['Để đánh giá tác động của một tham số, Lan nên giữ nguyên các tham số khác và chỉ thay đổi tham số đó.', true],
+              ['Khi thay đổi tham số mà kết quả mô phỏng thay đổi theo, điều đó chứng tỏ phần mềm mô phỏng bị lỗi.', false]
+            ]
+          }
+        ],
+        sh: [
+          { id: 'tin_sh_1', b: 'Ôn tập', q: 'Khi đánh giá chất lượng thông tin trên trang web, việc xem ngày đăng bài là để kiểm tra tiêu chí nào của thông tin?', show: 'Tính mới.', acc: ['tính mới', 'mới'] },
+          { id: 'tin_sh_2', b: 'Ôn tập', q: 'Giá trị mà người dùng nhập hoặc thay đổi trước khi chạy mô phỏng được gọi là gì?', show: 'Tham số đầu vào.', acc: ['tham số đầu vào', 'tham số'] },
+          { id: 'tin_sh_3', b: 'Ôn tập', q: 'Trong sơ đồ tư duy, phần đặt ở giữa sơ đồ, từ đó toả ra các nhánh con, được gọi là gì?', show: 'Chủ đề chính (chủ đề trung tâm).', acc: ['chủ đề chính', 'chủ đề trung tâm'] },
+          { id: 'tin_sh_4', b: 'Ôn tập', q: 'Muốn trình bày các mốc quan trọng của một sự kiện theo trình tự thời gian, em dùng công cụ trực quan nào?', show: 'Sơ đồ dòng thời gian.', acc: ['sơ đồ dòng thời gian', 'dòng thời gian', 'sơ đồ thời gian'] },
+          { id: 'tin_sh_5', b: 'Ôn tập', q: 'Thông tin phản ánh đúng sự việc thật, không bị sai lệch thì có tính chất gì?', show: 'Tính chính xác.', acc: ['tính chính xác', 'chính xác'] },
+          { id: 'tin_sh_6', b: 'Ôn tập', q: 'Khi trình bày báo cáo nhóm có kết hợp văn bản, hình ảnh và video, em nên sử dụng công cụ nào?', show: 'Bài trình chiếu (phần mềm trình chiếu).', acc: ['bài trình chiếu', 'phần mềm trình chiếu', 'trình chiếu'] }
+        ]
+      }
+    ];
+
+    /* Build fast lookup map */
+    const Q_MAP = {};
+    RAW_DATA.forEach(subj => {
+      subj.mc.forEach(q => { Q_MAP[q.id] = { ...q, subject: subj.id, type: 'mc' }; });
+      subj.tf.forEach(q => { Q_MAP[q.id] = { ...q, subject: subj.id, type: 'tf' }; });
+      subj.sh.forEach(q => { Q_MAP[q.id] = { ...q, subject: subj.id, type: 'sh' }; });
+    });
+
+    const SUBJECT_COUNTS = {};
+    let GRAND_TOTAL_QUESTIONS = 0;
+    let GRAND_TOTAL_UNITS = 0;
+    RAW_DATA.forEach(subj => {
+      const qCount = subj.mc.length + subj.tf.length + subj.sh.length;
+      const uCount = subj.mc.length + subj.tf.reduce((s, q) => s + q.s.length, 0) + subj.sh.length;
+      SUBJECT_COUNTS[subj.id] = { qCount, uCount };
+      GRAND_TOTAL_QUESTIONS += qCount;
+      GRAND_TOTAL_UNITS += uCount;
+    });
+
+    const STORAGE_KEY = 'ck1_lop9_full_104_v1';
+    const LABELS = ['A', 'B', 'C', 'D'];
+
+    /* =========================================================================
+       2. STATE MANAGEMENT
+    ========================================================================= */
+    let state = {
+      theme: null,             // 'light' | 'dark' | null (follow system)
+      mode: 'practice',        // 'practice' | 'exam'
+      activeTab: 'all',        // 'all' | 'su' | 'dia' | 'tin'
+      shuffleQ: true,          // default ON
+      shuffleO: true,          // default ON
+      submitted: false,        // Exam submitted flag
+      reviewWrongOnly: false,
+      order: {
+        // { su: { mc: [...ids], tf: [...ids], sh: [...ids] }, ... }
+      },
+      optOrder: {
+        // { [mcId]: [2, 0, 3, 1] } indices into q.o
+      },
+      answers: {
+        // mc: number (original index into q.o)
+        // tf: { 0: true/false, 1: true/false, ... }
+        // sh: string
+      },
+      checkedShort: {
+        // { [shId]: true }
+      }
+    };
+
+    let appliedShuffleQ = true;
+    let appliedShuffleO = true;
+    let confirmCallback = null;
+    let toastTimer = null;
+
+    /* =========================================================================
+       3. UTILS
+    ========================================================================= */
+    function escapeHtml(s) {
+      return String(s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // Fisher-Yates shuffle
+    function fyShuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    // Vietnamese normalization for short-answer grading
+    function normVi(s) {
+      return String(s || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/gi, 'd')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, ' ')
+        .trim()
+        .replace(/^tinh /, '');
+    }
+
+    function isShortCorrect(userText, acceptedArr) {
+      const u = normVi(userText);
+      if (!u) return false;
+      return acceptedArr.some(a => normVi(a) === u);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          theme: state.theme,
+          mode: state.mode,
+          shuffleQ: state.shuffleQ,
+          shuffleO: state.shuffleO,
+          appliedShuffleQ,
+          appliedShuffleO,
+          submitted: state.submitted,
+          order: state.order,
+          optOrder: state.optOrder,
+          answers: state.answers,
+          checkedShort: state.checkedShort
+        }));
+      } catch (e) { /* ignore quota errors */ }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+        const d = JSON.parse(raw);
+        if (!d || typeof d !== 'object') return false;
+        if (d.theme === 'dark' || d.theme === 'light') state.theme = d.theme;
+        state.mode = d.mode === 'exam' ? 'exam' : 'practice';
+        state.shuffleQ = typeof d.shuffleQ === 'boolean' ? d.shuffleQ : true;
+        state.shuffleO = typeof d.shuffleO === 'boolean' ? d.shuffleO : true;
+        appliedShuffleQ = typeof d.appliedShuffleQ === 'boolean' ? d.appliedShuffleQ : state.shuffleQ;
+        appliedShuffleO = typeof d.appliedShuffleO === 'boolean' ? d.appliedShuffleO : state.shuffleO;
+        state.submitted = !!d.submitted;
+        state.order = d.order || {};
+        state.optOrder = d.optOrder || {};
+        state.answers = d.answers || {};
+        state.checkedShort = d.checkedShort || {};
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function buildOrder(doShuffleQ, doShuffleO) {
+      const newOrder = {};
+      const newOptOrder = {};
+      RAW_DATA.forEach(subj => {
+        const mcIds = subj.mc.map(q => q.id);
+        const tfIds = subj.tf.map(q => q.id);
+        const shIds = subj.sh.map(q => q.id);
+        newOrder[subj.id] = {
+          mc: doShuffleQ ? fyShuffle(mcIds) : mcIds,
+          tf: doShuffleQ ? fyShuffle(tfIds) : tfIds,
+          sh: doShuffleQ ? fyShuffle(shIds) : shIds
+        };
+        subj.mc.forEach(q => {
+          const base = q.o.map((_, i) => i);
+          newOptOrder[q.id] = doShuffleO ? fyShuffle(base) : base;
+        });
+      });
+      state.order = newOrder;
+      state.optOrder = newOptOrder;
+      appliedShuffleQ = doShuffleQ;
+      appliedShuffleO = doShuffleO;
+    }
+
+    function ensureOrderValid() {
+      let valid = true;
+      RAW_DATA.forEach(subj => {
+        if (!state.order[subj.id] ||
+            !Array.isArray(state.order[subj.id].mc) || state.order[subj.id].mc.length !== subj.mc.length ||
+            !Array.isArray(state.order[subj.id].tf) || state.order[subj.id].tf.length !== subj.tf.length ||
+            !Array.isArray(state.order[subj.id].sh) || state.order[subj.id].sh.length !== subj.sh.length) {
+          valid = false;
+        }
+        subj.mc.forEach(q => {
+          if (!Array.isArray(state.optOrder[q.id]) || state.optOrder[q.id].length !== q.o.length) {
+            valid = false;
+          }
+        });
+      });
+      if (!valid) {
+        buildOrder(state.shuffleQ, state.shuffleO);
+      }
+    }
+
+    /* =========================================================================
+       4. THEME (LIGHT / DARK)
+    ========================================================================= */
+    function applyTheme() {
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const isDark = state.theme ? state.theme === 'dark' : prefersDark;
+      document.documentElement.classList.toggle('dark', isDark);
+      document.getElementById('icon-sun').classList.toggle('hidden', !isDark);
+      document.getElementById('icon-moon').classList.toggle('hidden', isDark);
+    }
+
+    function toggleTheme() {
+      const isDarkNow = document.documentElement.classList.contains('dark');
+      state.theme = isDarkNow ? 'light' : 'dark';
+      applyTheme();
+      saveState();
+    }
+
+    /* =========================================================================
+       5. SCORING & STATUS HELPERS
+    ========================================================================= */
+    function computeStats() {
+      let correct = 0;
+      let done = 0;
+      const bySubj = {};
+      RAW_DATA.forEach(subj => {
+        bySubj[subj.id] = {
+          mc: { ok: 0, done: 0, total: subj.mc.length },
+          tf: { ok: 0, done: 0, total: subj.tf.reduce((s, q) => s + q.s.length, 0) },
+          sh: { ok: 0, done: 0, total: subj.sh.length }
+        };
+
+        subj.mc.forEach(q => {
+          const ans = state.answers[q.id];
+          if (typeof ans === 'number') {
+            done++; bySubj[subj.id].mc.done++;
+            if (ans === q.a) { correct++; bySubj[subj.id].mc.ok++; }
+          }
+        });
+
+        subj.tf.forEach(q => {
+          const obj = state.answers[q.id] || {};
+          q.s.forEach(([, expected], i) => {
+            if (typeof obj[i] === 'boolean') {
+              done++; bySubj[subj.id].tf.done++;
+              if (obj[i] === expected) { correct++; bySubj[subj.id].tf.ok++; }
+            }
+          });
+        });
+
+        subj.sh.forEach(q => {
+          const val = state.answers[q.id];
+          const isChecked = state.submitted || (state.mode === 'practice' && state.checkedShort[q.id]);
+          if (isChecked && typeof val === 'string' && val.trim()) {
+            done++; bySubj[subj.id].sh.done++;
+            if (isShortCorrect(val, q.acc)) { correct++; bySubj[subj.id].sh.ok++; }
+          } else if (state.mode === 'exam' && !state.submitted && typeof val === 'string' && val.trim()) {
+            done++; bySubj[subj.id].sh.done++;
+          }
+        });
+      });
+
+      return { correct, done, total: GRAND_TOTAL_UNITS, bySubj };
+    }
+
+    function getQuestionStatus(q) {
+      // returns: 'unanswered' | 'selected' | 'correct' | 'wrong'
+      const revealed = state.submitted || state.mode === 'practice';
+      if (q.type === 'mc') {
+        const ans = state.answers[q.id];
+        if (typeof ans !== 'number') return 'unanswered';
+        if (!revealed) return 'selected';
+        return ans === q.a ? 'correct' : 'wrong';
+      }
+      if (q.type === 'tf') {
+        const obj = state.answers[q.id] || {};
+        const pickedKeys = q.s.filter((_, i) => typeof obj[i] === 'boolean').length;
+        if (pickedKeys === 0) return 'unanswered';
+        if (!revealed) return 'selected';
+        const anyWrong = q.s.some(([, expected], i) => typeof obj[i] === 'boolean' && obj[i] !== expected);
+        if (anyWrong) return 'wrong';
+        if (pickedKeys === q.s.length) return 'correct';
+        return 'selected';
+      }
+      if (q.type === 'sh') {
+        const val = state.answers[q.id] || '';
+        const checked = state.submitted || (state.mode === 'practice' && !!state.checkedShort[q.id]);
+        if (!val.trim()) return state.submitted ? 'wrong' : 'unanswered';
+        if (!checked) return 'selected';
+        return isShortCorrect(val, q.acc) ? 'correct' : 'wrong';
+      }
+      return 'unanswered';
+    }
+
+    function getWrongQuestionIds() {
+      const ids = [];
+      Object.values(Q_MAP).forEach(q => {
+        if (getQuestionStatus(q) === 'wrong') ids.push(q.id);
+      });
+      return ids;
+    }
+
+    function updateHeaderAndBadges() {
+      const stats = computeStats();
+      const pct = Math.round((stats.done / stats.total) * 100);
+      document.getElementById('live-stats').textContent = `Đúng ${stats.correct} / Đã làm ${stats.done} / Tổng ${stats.total} ý`;
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+      document.getElementById('progress-pct').textContent = `${pct}%`;
+      document.getElementById('footer-totals').textContent =
+        `Tổng cộng: ${GRAND_TOTAL_QUESTIONS} câu hỏi (${GRAND_TOTAL_UNITS} ý chấm điểm) — Lịch sử: ${SUBJECT_COUNTS.su.qCount} câu/${SUBJECT_COUNTS.su.uCount} ý • Địa lí: ${SUBJECT_COUNTS.dia.qCount} câu/${SUBJECT_COUNTS.dia.uCount} ý • Tin học: ${SUBJECT_COUNTS.tin.qCount} câu/${SUBJECT_COUNTS.tin.uCount} ý`;
+
+      const wrongIds = getWrongQuestionIds();
+      document.getElementById('wrong-count-badge').textContent = wrongIds.length;
+
+      // Update Tab Labels
+      const tabs = [
+        { id: 'all', label: `Tất cả (${GRAND_TOTAL_QUESTIONS})` },
+        { id: 'su', label: `Lịch sử (${SUBJECT_COUNTS.su.qCount})` },
+        { id: 'dia', label: `Địa lí (${SUBJECT_COUNTS.dia.qCount})` },
+        { id: 'tin', label: `Tin học (${SUBJECT_COUNTS.tin.qCount})` }
+      ];
+      tabs.forEach(t => {
+        const btn = document.querySelector(`.tab-btn[data-tab="${t.id}"]`);
+        if (!btn) return;
+        btn.textContent = t.label;
+        const active = state.activeTab === t.id;
+        btn.className = active
+          ? 'tab-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold transition bg-blue-600 text-white shadow-sm'
+          : 'tab-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold transition bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700';
+      });
+    }
+
+    function updateControlUI() {
+      // Mode buttons
+      const pBtn = document.getElementById('btn-mode-practice');
+      const eBtn = document.getElementById('btn-mode-exam');
+      const activeCls = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition bg-blue-600 text-white shadow-sm';
+      const idleCls = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
+      pBtn.className = state.mode === 'practice' ? activeCls : idleCls;
+      eBtn.className = state.mode === 'exam' ? activeCls : idleCls;
+
+      // Exam submit buttons visibility
+      const showSubmit = state.mode === 'exam' && !state.submitted;
+      document.getElementById('btn-submit-top').classList.toggle('hidden', !showSubmit);
+      document.getElementById('bottom-submit-wrap').classList.toggle('hidden', !showSubmit);
+
+      // Toggle switches
+      syncToggle('shuffle-q', state.shuffleQ);
+      syncToggle('shuffle-o', state.shuffleO);
+
+      const pending = (state.shuffleQ !== appliedShuffleQ) || (state.shuffleO !== appliedShuffleO);
+      document.getElementById('shuffle-pending-note').classList.toggle('hidden', !pending);
+
+      // Review wrong banner
+      document.getElementById('wrong-filter-banner').classList.toggle('hidden', !state.reviewWrongOnly);
+    }
+
+    function syncToggle(suffix, checked) {
+      const inp = document.getElementById(`toggle-${suffix}`);
+      const track = document.getElementById(`track-${suffix}`);
+      const thumb = document.getElementById(`thumb-${suffix}`);
+      inp.checked = checked;
+      if (checked) {
+        track.classList.add('bg-blue-600');
+        track.classList.remove('bg-slate-300', 'dark:bg-slate-700');
+        thumb.classList.add('translate-x-6');
+        thumb.classList.remove('translate-x-1');
+      } else {
+        track.classList.remove('bg-blue-600');
+        track.classList.add('bg-slate-300', 'dark:bg-slate-700');
+        thumb.classList.remove('translate-x-6');
+        thumb.classList.add('translate-x-1');
+      }
+    }
+
+    /* =========================================================================
+       6. ACTIONS
+    ========================================================================= */
+    function switchTab(tab) {
+      state.activeTab = tab;
+      updateHeaderAndBadges();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setMode(mode) {
+      if (state.mode === mode) return;
+      state.mode = mode;
+      state.submitted = false;
+      state.reviewWrongOnly = false;
+      document.getElementById('exam-result-card').classList.add('hidden');
+      updateControlUI();
+      updateHeaderAndBadges();
+      saveState();
+      renderAll();
+      showToast(mode === 'practice' ? 'Đã chuyển sang Chế độ Luyện tập' : 'Đã chuyển sang Chế độ Thi thử');
+    }
+
+    function onShuffleSettingChange() {
+      state.shuffleQ = document.getElementById('toggle-shuffle-q').checked;
+      state.shuffleO = document.getElementById('toggle-shuffle-o').checked;
+      updateControlUI();
+      saveState();
+    }
+
+    function openConfirm(title, msg, okText, onOk) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = msg;
+      const okBtn = document.getElementById('confirm-ok-btn');
+      okBtn.textContent = okText || 'Xác nhận';
+      confirmCallback = onOk;
+      const m = document.getElementById('confirm-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const m = document.getElementById('confirm-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+      confirmCallback = null;
+    }
+
+    document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+      if (typeof confirmCallback === 'function') confirmCallback();
+      closeConfirmModal();
+    });
+
+    function hasProgress() {
+      return Object.keys(state.answers).length > 0;
+    }
+
+    function doShuffleReset() {
+      state.answers = {};
+      state.checkedShort = {};
+      state.submitted = false;
+      state.reviewWrongOnly = false;
+      buildOrder(state.shuffleQ, state.shuffleO);
+      document.getElementById('exam-result-card').classList.add('hidden');
+      updateControlUI();
+      updateHeaderAndBadges();
+      saveState();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast('Đã xáo trộn và làm lại từ đầu!');
+    }
+
+    function requestShuffleReset() {
+      if (!hasProgress()) {
+        doShuffleReset();
+        return;
+      }
+      openConfirm(
+        'Xáo trộn & Làm lại?',
+        'Thao tác này sẽ xóa toàn bộ câu trả lời hiện tại và tạo thứ tự ngẫu nhiên mới theo cài đặt công tắc của bạn.',
+        'Xáo trộn & Làm lại',
+        doShuffleReset
+      );
+    }
+
+    function doResetKeepOrder() {
+      state.answers = {};
+      state.checkedShort = {};
+      state.submitted = false;
+      state.reviewWrongOnly = false;
+      document.getElementById('exam-result-card').classList.add('hidden');
+      updateControlUI();
+      updateHeaderAndBadges();
+      saveState();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast('Đã đặt lại bài làm (giữ nguyên thứ tự hiện tại)');
+    }
+
+    function requestResetKeepOrder() {
+      if (!hasProgress()) {
+        doResetKeepOrder();
+        return;
+      }
+      openConfirm(
+        'Đặt lại bài làm?',
+        'Xóa toàn bộ lựa chọn đã làm nhưng vẫn giữ nguyên thứ tự câu hỏi và đáp án hiện tại.',
+        'Đặt lại',
+        doResetKeepOrder
+      );
+    }
+
+    function toggleReviewWrong() {
+      const wrongIds = getWrongQuestionIds();
+      if (!state.reviewWrongOnly && wrongIds.length === 0) {
+        showToast('Hiện chưa có câu nào làm sai!');
+        return;
+      }
+      state.reviewWrongOnly = !state.reviewWrongOnly;
+      updateControlUI();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function retryWrongClear() {
+      const wrongIds = getWrongQuestionIds();
+      wrongIds.forEach(id => {
+        delete state.answers[id];
+        delete state.checkedShort[id];
+      });
+      if (state.submitted) state.submitted = false;
+      document.getElementById('exam-result-card').classList.add('hidden');
+      saveState();
+      updateControlUI();
+      updateHeaderAndBadges();
+      renderAll();
+      showToast(`Đã xóa lựa chọn của ${wrongIds.length} câu sai để làm lại`);
+    }
+
+    function retryWrongFromResult() {
+      state.reviewWrongOnly = true;
+      retryWrongClear();
+    }
+
+    function pickMc(id, origIdx) {
+      if (state.submitted) return;
+      if (state.mode === 'practice' && typeof state.answers[id] === 'number') return;
+      state.answers[id] = origIdx;
+      saveState();
+      updateHeaderAndBadges();
+      renderSingleCard(id);
+    }
+
+    function pickTf(id, stmtIdx, val) {
+      if (state.submitted) return;
+      if (!state.answers[id] || typeof state.answers[id] !== 'object') state.answers[id] = {};
+      if (state.mode === 'practice' && typeof state.answers[id][stmtIdx] === 'boolean') return;
+      state.answers[id][stmtIdx] = val;
+      saveState();
+      updateHeaderAndBadges();
+      renderSingleCard(id);
+    }
+
+    function inputShort(id, val) {
+      if (state.submitted) return;
+      state.answers[id] = val;
+      saveState();
+      updateHeaderAndBadges();
+    }
+
+    function checkShort(id) {
+      if (state.submitted) return;
+      const val = (state.answers[id] || '').trim();
+      if (!val) {
+        showToast('Vui lòng gõ câu trả lời trước khi kiểm tra');
+        return;
+      }
+      state.checkedShort[id] = true;
+      saveState();
+      updateHeaderAndBadges();
+      renderSingleCard(id);
+    }
+
+    function submitExam() {
+      state.submitted = true;
+      saveState();
+      updateControlUI();
+      updateHeaderAndBadges();
+      renderExamResult();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast('Đã nộp bài & chấm điểm xong!');
+    }
+
+    function renderExamResult() {
+      const card = document.getElementById('exam-result-card');
+      if (!state.submitted) {
+        card.classList.add('hidden');
+        return;
+      }
+      const stats = computeStats();
+      const score10 = (stats.correct / stats.total) * 10;
+      document.getElementById('res-score10').textContent = score10.toFixed(2);
+      document.getElementById('res-summary-line').textContent =
+        `Đúng ${stats.correct} / ${stats.total} ý (tổng ${GRAND_TOTAL_QUESTIONS} câu hỏi)`;
+
+      const br = document.getElementById('res-breakdown');
+      br.innerHTML = RAW_DATA.map(subj => {
+        const b = stats.bySubj[subj.id];
+        const sOk = b.mc.ok + b.tf.ok + b.sh.ok;
+        const sTotal = b.mc.total + b.tf.total + b.sh.total;
+        const sScore = ((sOk / sTotal) * 10).toFixed(1);
+        const rows = [];
+        if (b.mc.total) rows.push(`<div class="flex justify-between"><span>A/B/C/D</span><strong>${b.mc.ok}/${b.mc.total}</strong></div>`);
+        if (b.tf.total) rows.push(`<div class="flex justify-between"><span>Đúng/Sai (ý)</span><strong>${b.tf.ok}/${b.tf.total}</strong></div>`);
+        if (b.sh.total) rows.push(`<div class="flex justify-between"><span>Trả lời ngắn</span><strong>${b.sh.ok}/${b.sh.total}</strong></div>`);
+        return `
+          <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 p-4">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-extrabold text-sm text-slate-900 dark:text-white">${subj.name}</span>
+              <span class="px-2 py-0.5 rounded-lg bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300 text-xs font-extrabold">${sScore} đ</span>
+            </div>
+            <div class="text-xs text-slate-600 dark:text-slate-300 space-y-1">
+              ${rows.join('')}
+              <div class="pt-1.5 mt-1.5 border-t border-slate-200 dark:border-slate-700 flex justify-between font-bold text-slate-800 dark:text-slate-100">
+                <span>Tổng môn</span><span>${sOk}/${sTotal} ý</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      card.classList.remove('hidden');
+    }
+
+    /* =========================================================================
+       7. RENDER QUESTION CARDS
+    ========================================================================= */
+    function renderBadges(q) {
+      const b = escapeHtml(q.b || 'Ôn tập');
+      const noteBadge = q.hasNoteBadge
+        ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300 border border-amber-200 dark:border-amber-700">Lưu ý đề giấy</span>`
+        : '';
+      let bCls = 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700';
+      if (b.includes('Đề 2')) bCls = 'bg-orange-50 text-orange-800 dark:bg-orange-950/60 dark:text-orange-300 border-orange-200 dark:border-orange-800';
+      else if (b.includes('Mở rộng')) bCls = 'bg-purple-50 text-purple-800 dark:bg-purple-950/60 dark:text-purple-300 border-purple-200 dark:border-purple-800';
+      else if (b.includes('Đề 1')) bCls = 'bg-blue-50 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300 border-blue-200 dark:border-blue-800';
+      return `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold border ${bCls}">${b}</span>${noteBadge}`;
+    }
+
+    function buildCardInner(q, displayNum) {
+      if (q.type === 'mc') {
+        const userAns = state.answers[q.id];
+        const reveal = state.submitted || (state.mode === 'practice' && typeof userAns === 'number');
+        const locked = state.submitted || (state.mode === 'practice' && typeof userAns === 'number');
+        const ord = state.optOrder[q.id] || q.o.map((_, i) => i);
+
+        const optsHtml = ord.map((origIdx, dispIdx) => {
+          const picked = userAns === origIdx;
+          const isRight = origIdx === q.a;
+          let cls = 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200';
+          let keyCls = 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700';
+          let mark = '';
+
+          if (!reveal && picked) {
+            cls = 'border-blue-500 bg-blue-50 dark:bg-blue-950/50 text-slate-900 dark:text-white ring-1 ring-blue-300 dark:ring-blue-700';
+            keyCls = 'bg-blue-600 text-white border-blue-600';
+          } else if (reveal) {
+            if (isRight) {
+              cls = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-950 dark:text-emerald-100 font-semibold';
+              keyCls = 'bg-emerald-600 text-white border-emerald-600';
+              mark = '<span class="shrink-0 text-emerald-600 dark:text-emerald-400 font-bold">✓</span>';
+            } else if (picked) {
+              cls = 'border-rose-400 bg-rose-50 dark:bg-rose-950/50 text-rose-950 dark:text-rose-100';
+              keyCls = 'bg-rose-600 text-white border-rose-600';
+              mark = '<span class="shrink-0 text-rose-600 dark:text-rose-400 font-bold">✗</span>';
+            } else {
+              cls = 'border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/40 text-slate-500 dark:text-slate-400';
+            }
+          }
+
+          return `
+            <button
+              type="button"
+              ${locked ? 'disabled' : ''}
+              onclick="pickMc('${q.id}', ${origIdx})"
+              class="w-full text-left flex items-start gap-3 p-3 sm:p-3.5 rounded-xl border transition ${cls} ${locked ? 'cursor-default' : 'cursor-pointer'}"
+            >
+              <span class="shrink-0 w-7 h-7 rounded-lg border text-xs font-extrabold flex items-center justify-center mt-0.5 ${keyCls}">
+                ${LABELS[dispIdx]}
+              </span>
+              <span class="flex-1 text-sm leading-relaxed">${escapeHtml(q.o[origIdx])}</span>
+              ${mark}
+            </button>
+          `;
+        }).join('');
+
+        const noteHtml = (reveal && q.n)
+          ? `<div class="mt-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 px-3.5 py-2.5 text-xs sm:text-sm text-amber-900 dark:text-amber-200"><strong>📝 Ghi chú:</strong> ${escapeHtml(q.n)}</div>`
+          : '';
+
+        return `
+          <div class="flex flex-wrap items-center gap-1.5 mb-2.5">
+            <span class="text-xs font-extrabold text-blue-600 dark:text-blue-400">Câu ${displayNum}</span>
+            ${renderBadges(q)}
+          </div>
+          <p class="text-sm sm:text-[15px] font-semibold text-slate-900 dark:text-white leading-relaxed mb-3.5">${escapeHtml(q.q)}</p>
+          <div class="grid grid-cols-1 gap-2">${optsHtml}</div>
+          ${noteHtml}
+        `;
+      }
+
+      if (q.type === 'tf') {
+        const obj = state.answers[q.id] || {};
+        const revealCard = state.submitted;
+        const rowsHtml = q.s.map(([text, expected], i) => {
+          const picked = obj[i];
+          const showRow = revealCard || (state.mode === 'practice' && typeof picked === 'boolean');
+          const lockedRow = revealCard || (state.mode === 'practice' && typeof picked === 'boolean');
+
+          let tCls = 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-emerald-950/40';
+          let fCls = 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-rose-50 dark:hover:bg-rose-950/40';
+
+          if (!showRow) {
+            if (picked === true) tCls = 'bg-blue-600 border-blue-600 text-white';
+            if (picked === false) fCls = 'bg-blue-600 border-blue-600 text-white';
+          } else {
+            if (expected === true) {
+              tCls = 'bg-emerald-600 border-emerald-600 text-white';
+              if (picked === false) fCls = 'bg-rose-600 border-rose-600 text-white';
+            } else {
+              fCls = 'bg-emerald-600 border-emerald-600 text-white';
+              if (picked === true) tCls = 'bg-rose-600 border-rose-600 text-white';
+            }
+          }
+
+          let rowBg = 'bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700/80';
+          let fb = '';
+          if (showRow) {
+            if (typeof picked !== 'boolean') {
+              rowBg = 'bg-amber-50/70 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800';
+              fb = `<div class="mt-1.5 text-xs font-semibold text-amber-800 dark:text-amber-300">Chưa chọn • Đáp án: ${expected ? 'Đúng' : 'Sai'}</div>`;
+            } else if (picked === expected) {
+              rowBg = 'bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800';
+              fb = `<div class="mt-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">✓ Chính xác (${expected ? 'Đúng' : 'Sai'})</div>`;
+            } else {
+              rowBg = 'bg-rose-50/70 dark:bg-rose-950/30 border-rose-200 dark:border-rose-800';
+              fb = `<div class="mt-1.5 text-xs font-semibold text-rose-700 dark:text-rose-300">✗ Chưa đúng • Đáp án: ${expected ? 'Đúng' : 'Sai'}</div>`;
+            }
+          }
+
+          return `
+            <div class="rounded-xl border p-3 ${rowBg}">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div class="flex items-start gap-2 flex-1">
+                  <span class="shrink-0 w-6 h-6 rounded-md bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-xs font-bold flex items-center justify-center mt-0.5">${'abcd'[i]}</span>
+                  <span class="text-sm text-slate-800 dark:text-slate-100 leading-relaxed">${escapeHtml(text)}</span>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0 pl-8 sm:pl-0">
+                  <button type="button" ${lockedRow ? 'disabled' : ''} onclick="pickTf('${q.id}', ${i}, true)" class="px-3.5 py-1.5 rounded-lg border text-xs font-bold min-w-[66px] transition ${tCls}">Đúng</button>
+                  <button type="button" ${lockedRow ? 'disabled' : ''} onclick="pickTf('${q.id}', ${i}, false)" class="px-3.5 py-1.5 rounded-lg border text-xs font-bold min-w-[66px] transition ${fCls}">Sai</button>
+                </div>
+              </div>
+              ${fb}
+            </div>
+          `;
+        }).join('');
+
+        const allDoneInPractice = state.mode === 'practice' && q.s.every((_, i) => typeof obj[i] === 'boolean');
+        const noteHtml = ((revealCard || allDoneInPractice) && q.n)
+          ? `<div class="mt-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 px-3.5 py-2.5 text-xs sm:text-sm text-amber-900 dark:text-amber-200"><strong>📝 Ghi chú:</strong> ${escapeHtml(q.n)}</div>`
+          : '';
+
+        return `
+          <div class="flex flex-wrap items-center gap-1.5 mb-2.5">
+            <span class="text-xs font-extrabold text-blue-600 dark:text-blue-400">Câu ${displayNum}</span>
+            ${renderBadges(q)}
+          </div>
+          <p class="text-sm sm:text-[15px] font-semibold text-slate-900 dark:text-white leading-relaxed mb-3.5">${escapeHtml(q.q)}</p>
+          <div class="space-y-2.5">${rowsHtml}</div>
+          ${noteHtml}
+        `;
+      }
+
+      // Short answer
+      const val = state.answers[q.id] || '';
+      const reveal = state.submitted || (state.mode === 'practice' && !!state.checkedShort[q.id]);
+      const locked = state.submitted || (state.mode === 'practice' && !!state.checkedShort[q.id]);
+      const ok = isShortCorrect(val, q.acc);
+
+      let inputCls = 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:border-blue-500 focus:ring-blue-200 dark:focus:ring-blue-900';
+      let fbHtml = '';
+      if (reveal) {
+        if (ok) {
+          inputCls = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-950 dark:text-emerald-100 font-semibold';
+          fbHtml = `<div class="mt-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 px-3.5 py-2 text-xs sm:text-sm text-emerald-800 dark:text-emerald-200">✓ <strong>Chính xác!</strong> Đáp án: <strong>${escapeHtml(q.show)}</strong></div>`;
+        } else {
+          inputCls = 'border-rose-400 bg-rose-50 dark:bg-rose-950/40 text-rose-950 dark:text-rose-100';
+          fbHtml = `<div class="mt-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 px-3.5 py-2 text-xs sm:text-sm text-rose-800 dark:text-rose-200">✗ <strong>Chưa đúng.</strong> Đáp án: <strong>${escapeHtml(q.show)}</strong></div>`;
+        }
+      }
+
+      const btnHtml = (state.mode === 'practice' && !locked)
+        ? `<button type="button" onclick="checkShort('${q.id}')" class="shrink-0 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold transition">Kiểm tra</button>`
+        : '';
+
+      return `
+        <div class="flex flex-wrap items-center gap-1.5 mb-2.5">
+          <span class="text-xs font-extrabold text-blue-600 dark:text-blue-400">Câu ${displayNum}</span>
+          ${renderBadges(q)}
+        </div>
+        <p class="text-sm sm:text-[15px] font-semibold text-slate-900 dark:text-white leading-relaxed mb-3.5">${escapeHtml(q.q)}</p>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input
+            type="text"
+            ${locked ? 'disabled' : ''}
+            value="${escapeHtml(val)}"
+            oninput="inputShort('${q.id}', this.value)"
+            onkeydown="if(event.key==='Enter' && !${locked ? 'true' : 'false'} && state.mode==='practice'){ checkShort('${q.id}'); }"
+            placeholder="Nhập câu trả lời rồi nhấn Enter hoặc bấm Kiểm tra..."
+            class="flex-1 px-3.5 py-2.5 rounded-xl border ${inputCls} text-sm outline-none focus:ring-2 transition"
+          />
+          ${btnHtml}
+        </div>
+        ${fbHtml}
+      `;
+    }
+
+    function renderSingleCard(id) {
+      const el = document.getElementById(`card-${id}`);
+      if (!el) return;
+      const num = Number(el.dataset.num) || 1;
+      el.innerHTML = buildCardInner(Q_MAP[id], num);
+    }
+
+    function renderAll() {
+      const container = document.getElementById('questions-container');
+      let html = '';
+      let visibleAny = false;
+
+      RAW_DATA.forEach(subj => {
+        if (state.activeTab !== 'all' && state.activeTab !== subj.id) return;
+        const ord = state.order[subj.id];
+        let subjNum = 0;
+
+        const sections = [
+          { key: 'mc', title: 'Trắc nghiệm A / B / C / D', ids: ord.mc },
+          { key: 'tf', title: 'Đúng / Sai', ids: ord.tf },
+          { key: 'sh', title: 'Trả lời ngắn', ids: ord.sh }
+        ];
+
+        let subjHtml = '';
+        sections.forEach(sec => {
+          if (!sec.ids.length) return;
+          const items = [];
+          sec.ids.forEach(id => {
+            subjNum++;
+            const q = Q_MAP[id];
+            if (state.reviewWrongOnly && getQuestionStatus(q) !== 'wrong') return;
+            items.push({ q, num: subjNum });
+          });
+
+          if (!items.length) return;
+          visibleAny = true;
+
+          subjHtml += `
+            <div class="pt-2">
+              <div class="flex items-center gap-3 mb-3">
+                <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-blue-600 dark:text-blue-400">${sec.title}</h3>
+                <div class="flex-1 h-px bg-slate-200 dark:bg-slate-800"></div>
+              </div>
+              <div class="space-y-3.5">
+                ${items.map(({ q, num }) => `
+                  <article id="card-${q.id}" data-num="${num}" class="question-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-5">
+                    ${buildCardInner(q, num)}
+                  </article>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        });
+
+        if (subjHtml) {
+          html += `
+            <section id="sec-${subj.id}" class="space-y-4">
+              <div class="rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 px-5 py-4 text-white shadow-sm flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-lg sm:text-xl font-extrabold">${subj.name}</h2>
+                <span class="px-2.5 py-1 rounded-full bg-white/15 text-xs font-bold">
+                  ${SUBJECT_COUNTS[subj.id].qCount} câu • ${SUBJECT_COUNTS[subj.id].uCount} ý
+                </span>
+              </div>
+              ${subjHtml}
+            </section>
+          `;
+        }
+      });
+
+      if (!visibleAny) {
+        container.innerHTML = `
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-10 text-center">
+            <div class="text-4xl mb-2">🎉</div>
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">Không có câu hỏi nào làm sai!</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Bạn có thể tắt bộ lọc để xem lại toàn bộ đề.</p>
+          </div>
+        `;
+      } else {
+        container.innerHTML = html;
+      }
+    }
+
+    /* =========================================================================
+       8. QUICK JUMP PALETTE
+    ========================================================================= */
+    function openPalette() {
+      const body = document.getElementById('palette-body');
+      body.innerHTML = RAW_DATA.map(subj => {
+        const ord = state.order[subj.id];
+        const allIds = [...ord.mc, ...ord.tf, ...ord.sh];
+        const btns = allIds.map((id, idx) => {
+          const st = getQuestionStatus(Q_MAP[id]);
+          let cls = 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200';
+          if (st === 'selected') cls = 'bg-blue-500 border-blue-600 text-white';
+          else if (st === 'correct') cls = 'bg-emerald-500 border-emerald-600 text-white';
+          else if (st === 'wrong') cls = 'bg-rose-500 border-rose-600 text-white';
+          return `<button type="button" onclick="jumpTo('${subj.id}','${id}')" class="h-9 rounded-lg border text-xs font-bold transition ${cls}">${idx + 1}</button>`;
+        }).join('');
+        return `
+          <div>
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">${subj.name} (${allIds.length} câu)</h4>
+            <div class="grid grid-cols-7 gap-1.5">${btns}</div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('palette-modal').classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+    }
+
+    function closePalette() {
+      document.getElementById('palette-modal').classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
+    }
+
+    function jumpTo(subjId, qId) {
+      closePalette();
+      if (state.reviewWrongOnly) {
+        state.reviewWrongOnly = false;
+        updateControlUI();
+      }
+      if (state.activeTab !== 'all' && state.activeTab !== subjId) {
+        state.activeTab = subjId;
+        updateHeaderAndBadges();
+      }
+      renderAll();
+      setTimeout(() => {
+        const el = document.getElementById(`card-${qId}`);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          el.classList.add('ring-2', 'ring-blue-500');
+          setTimeout(() => el.classList.remove('ring-2', 'ring-blue-500'), 1400);
+        }
+      }, 60);
+    }
+
+    /* =========================================================================
+       9. INIT
+    ========================================================================= */
+    window.addEventListener('DOMContentLoaded', () => {
+      const hadSave = loadState();
+      if (!hadSave) {
+        buildOrder(state.shuffleQ, state.shuffleO);
+        saveState();
+      } else {
+        ensureOrderValid();
+      }
+      applyTheme();
+      updateControlUI();
+      updateHeaderAndBadges();
+      if (state.submitted) renderExamResult();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
